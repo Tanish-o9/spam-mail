@@ -1,0 +1,459 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Velora | Premier AI-Driven Creative Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Specific styles for Velora Home */
+    .quote-overlay {
+        background: #fdfcee;
+        border: 3px solid #111111;
+        padding: 24px;
+        text-align: center;
+        border-radius: 4px;
+        margin: 30px auto 0 auto;
+        max-width: 900px;
+        box-shadow: 4px 4px 0px #111111;
+    }
+    .quote-text {
+        font-family: var(--font-heading);
+        font-size: 1.4rem;
+        color: var(--accent-red);
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+    .quote-author {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    
+    /* Category Portion Selector */
+    .portions-header {
+        margin-top: 40px;
+        text-align: center;
+    }
+    .portions-row {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        padding: 20px 5%;
+    }
+    .portion-btn {
+        background: #ffffff;
+        border: 3px solid #111111;
+        color: #111111;
+        padding: 12px 28px;
+        font-family: var(--font-heading);
+        border-radius: 4px;
+        font-size: 15px;
+        cursor: pointer;
+        box-shadow: 4px 4px 0px #111111;
+        transition: var(--transition-smooth);
+    }
+    .portion-btn:hover {
+        background: var(--accent-yellow);
+        transform: translate(-2px, -2px);
+        box-shadow: 6px 6px 0px #111111;
+    }
+
+    /* Sub-portion Category overlay layout */
+    .sub-portion-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1.8fr;
+        gap: 25px;
+        text-align: left;
+    }
+    .sub-portion-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .sub-portion-item {
+        background: #ffffff;
+        border: 2px solid #111111;
+        padding: 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 2px 2px 0px #111111;
+    }
+    .sub-portion-item:hover, .sub-portion-item.active {
+        border-color: #111111;
+        background: var(--accent-yellow);
+        transform: translateX(4px);
+    }
+    .sub-portion-img-panel {
+        background: #ffffff;
+        border: 3px solid #111111;
+        border-radius: 4px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 250px;
+        box-shadow: 4px 4px 0px #111111;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+    .sub-portion-img-panel:hover {
+        background: #fafafa;
+        transform: scale(1.02);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Quote Section -->
+<div class="quote-overlay">
+    <div class="quote-text" id="quote-box">"Design is not just what it looks like and feels like. Design is how it works."</div>
+    <div class="quote-author" id="quote-author-box">Steve Jobs</div>
+</div>
+
+<!-- Immersive Hero Area -->
+<section class="hero-section" style="display: flex; flex-direction: row; gap: 40px; text-align: left; align-items: center; max-width: 1200px; margin: 40px auto; padding: 45px; background: #fdfcee; border: 4px solid #111111; box-shadow: 8px 8px 0px #111111; border-radius: 4px;">
+    <div style="flex: 1.2;">
+        <!-- Small Search Bar Wrapper -->
+        <div class="search-container-small" style="margin: 0 0 30px 0; max-width: 100%;">
+            <input type="text" id="smart-search-input" class="search-box-small" placeholder="Describe the item you seek...">
+            <div class="search-actions-small">
+                <button id="mic-search-btn" class="action-btn-small" onclick="triggerVoiceSearch()" title="Search by Voice">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                </button>
+                <button id="camera-search-btn" class="action-btn-small" onclick="triggerImageSearch()" title="Search by Image">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <h1 style="font-size: 3.5rem; line-height: 1.0; margin-bottom: 20px; font-family: var(--font-heading);"><span class="gold-text">VELORA STORE</span></h1>
+        <h2 style="font-family: var(--font-heading); font-size: 22px; margin-bottom: 15px; text-transform: uppercase; color: var(--accent-teal);">Modern Creativity, Curated</h2>
+        <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 30px; font-family: var(--font-body); line-height: 1.6;">
+            Velora is your ultimate creative storefront. Connecting high-end design, custom electronics, premium apparel, wellness products, and custom mechanical inputs. Guided by our local RAG neural assistant.
+        </p>
+        <a href="#catalog-title" class="btn btn-primary" style="font-size: 16px; padding: 14px 36px;">Shop Selections</a>
+    </div>
+    <div style="flex: 0.8; display: flex; justify-content: center; align-items: center;">
+        <!-- Decorative Panel Frame -->
+        <div style="border: 4px solid #111111; box-shadow: 6px 6px 0px #111111; overflow: hidden; background: #ffffff; width: 100%; max-width: 320px; height: 380px; transform: rotate(-2deg); transition: transform 0.3s;" onmouseover="this.style.transform='rotate(0deg)'" onmouseout="this.style.transform='rotate(-2deg)'">
+            <img src="https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?auto=format&fit=crop&q=80&w=400" style="width: 100%; height: 100%; object-fit: cover;" alt="Creative Banner">
+        </div>
+    </div>
+</section>
+
+<!-- Restructured Portion Category Selectors -->
+<section class="portions-header">
+    <h2 class="gold-text" style="font-size: 32px; text-shadow: 2px 2px 0px #ffffff;">Explore Categories</h2>
+    <div class="portions-row">
+        <button class="portion-btn glass-panel" onclick="openPortionModal('Electronics')">💻 Electronics</button>
+        <button class="portion-btn glass-panel" onclick="openPortionModal('Fashion')">👔 Fashion</button>
+        <button class="portion-btn glass-panel" onclick="openPortionModal('Home & Living')">🏡 Home & Living</button>
+        <button class="portion-btn glass-panel" onclick="openPortionModal('Beauty & Personal Care')">✨ Beauty</button>
+        <button class="portion-btn glass-panel" onclick="openPortionModal('Sports & Fitness')">⚽ Sports & Fitness</button>
+        <button class="portion-btn glass-panel" onclick="openPortionModal('Books')">📚 Books</button>
+        <button class="portion-btn glass-panel" onclick="openPortionModal('Gaming')">🎮 Gaming</button>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section style="padding: 40px 5%;">
+    <div class="section-header">
+        <h2 class="gold-text" style="font-size: 28px;">Featured Highlights</h2>
+        <span style="color:var(--text-secondary); font-size:14px; font-weight: 600; text-transform: uppercase;">Hand-Picked Specials</span>
+    </div>
+    <div class="product-grid" id="featured-products-grid">
+        <!-- Rendered dynamically -->
+        <div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary)">Loading featured items...</div>
+    </div>
+</section>
+
+<!-- Editor's Pick Section -->
+<section style="padding: 50px 5%; background: #e0f2f1; border-top: 4px solid #111111; border-bottom: 4px solid #111111; margin: 40px 0;">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: row; gap: 50px; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 0.8; display: flex; justify-content: center;">
+            <div style="border: 4px solid #111111; box-shadow: 6px 6px 0px #111111; overflow: hidden; background: #ffffff; width: 260px; height: 350px;">
+                <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=400" style="width: 100%; height: 100%; object-fit: cover;" alt="The Shadow Key">
+            </div>
+        </div>
+        <div style="flex: 1.2;">
+            <span style="background: var(--accent-red); color: #ffffff; border: 2px solid #111111; box-shadow: 2px 2px 0px #111111; padding: 4px 10px; font-family: var(--font-heading); border-radius: 4px; font-size: 13px; text-transform: uppercase; display: inline-block; margin-bottom: 15px;">Velora Recommendation</span>
+            <h2 style="font-size: 2.8rem; margin-bottom: 15px; font-family: var(--font-heading);">The Shadow Key</h2>
+            <h3 style="font-size: 18px; color: var(--accent-teal); margin-bottom: 15px; font-weight: bold;">BESTSELLING FANTASY FICTION PUBLISHING</h3>
+            <p style="font-size: 15px; color: var(--text-secondary); margin-bottom: 25px; line-height: 1.6;">
+                "The Shadow Key has everything a modern reader could seek: secret guilds, ancient magic systems, and a gripping storyline hidden beneath the NYC metropolis. Hand-crafted linen bindings."
+            </p>
+            <a href="/product/13/" id="mayas-pick-btn" class="btn btn-secondary">Get Recommended Book - INR 800</a>
+        </div>
+    </div>
+</section>
+
+<!-- Retro Comic Promo Banner -->
+<section style="background: var(--accent-red); color: #ffffff; padding: 40px 20px; border-bottom: 4px solid #111111; text-align: center; margin: 40px 0; border-top: 4px solid #111111;">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 0px #111111; font-family: var(--font-heading);">LIMITED PROMO</h2>
+        <p style="font-size: 1.2rem; margin-bottom: 25px; font-family: var(--font-body); font-weight: bold;">
+            Save 20% on all Velora Selections! Enter code <strong style="color: var(--accent-yellow); text-shadow: 1px 1px 0px #000; font-family: var(--font-heading); font-size: 1.5rem;">ELITE20</strong> at checkout.
+        </p>
+        <a href="#catalog-title" class="btn btn-secondary" style="box-shadow: 4px 4px 0px #111111; background: var(--accent-yellow); color: #111111;">Claim Discount</a>
+    </div>
+</section>
+
+<!-- Explore All Products Section -->
+<section style="padding: 40px 0;">
+    <div class="section-header" style="padding: 0 5%;">
+        <h2 class="gold-text" id="catalog-title">Explore All Selections</h2>
+    </div>
+    <div class="product-grid" id="products-catalog-grid">
+        <div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary)">Loading catalog...</div>
+    </div>
+</section>
+
+<!-- Bestsellers Section (Triggered on Scroll) -->
+<section style="padding: 40px 5% 80px 5%; background: linear-gradient(180deg, transparent 0%, rgba(255, 213, 79, 0.05) 100%); border-top: 4px solid #111111;">
+    <div class="section-header">
+        <h2 class="gold-text">Bestselling Products</h2>
+        <span style="color:var(--text-secondary); font-size:14px; font-weight: 600; text-transform: uppercase;">Most Coveted Selections</span>
+    </div>
+    <div class="product-grid" id="bestsellers-products-grid">
+        <!-- Rendered dynamically -->
+        <div style="grid-column: 1/-1; text-align: center; color: var(--text-secondary)">Scroll down to reveal bestsellers...</div>
+    </div>
+</section>
+
+<!-- Visit the Store Section -->
+<section style="padding: 60px 5%; max-width: 1200px; margin: 40px auto; display: flex; flex-direction: row; gap: 40px; flex-wrap: wrap;">
+    <div style="flex: 1; border: 4px solid #111111; box-shadow: 6px 6px 0px #111111; border-radius: 4px; overflow: hidden; background: #ffffff; padding: 40px; min-width: 300px;">
+        <h2 class="gold-text" style="font-size: 32px; margin-bottom: 20px; border-bottom: 3px solid #111111; padding-bottom: 10px;">Velora HQ</h2>
+        <p style="font-weight: bold; font-size: 16px; margin-bottom: 15px;">Velora Creative Space</p>
+        <p style="margin-bottom: 10px;">📍 500 Terry Francine Street, San Francisco, CA 94158</p>
+        <p style="margin-bottom: 10px;">📞 123-456-7890</p>
+        <p style="margin-bottom: 10px;">📧 info@velorastore.com</p>
+    </div>
+    <div style="flex: 1; border: 4px solid #111111; box-shadow: 6px 6px 0px #111111; border-radius: 4px; overflow: hidden; background: #ffffff; padding: 40px; min-width: 300px;">
+        <h2 class="gold-text" style="font-size: 32px; margin-bottom: 20px; border-bottom: 3px solid #111111; padding-bottom: 10px;">Creative Hours</h2>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding: 8px 0; font-weight: bold;">
+            <span>Monday - Friday</span>
+            <span>10:00 AM - 7:00 PM</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #ddd; padding: 8px 0; font-weight: bold;">
+            <span>Saturday</span>
+            <span>11:00 AM - 6:00 PM</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; font-weight: bold;">
+            <span>Sunday</span>
+            <span>12:00 PM - 5:00 PM</span>
+        </div>
+    </div>
+</section>
+
+<!-- Portions sub-portions Modal -->
+<div id="portions-modal" class="modal">
+    <div class="modal-content" style="max-width: 800px; padding: 35px;">
+        <button class="close-modal" onclick="toggleModal('portions-modal', false)">&times;</button>
+        <h2 id="portion-modal-title" class="gold-text" style="margin-bottom: 25px; font-family: var(--font-heading); font-size: 24px;">Portion Sub-category</h2>
+        
+        <div class="sub-portion-grid">
+            <!-- Left: Subcategories checklist -->
+            <div class="sub-portion-list" id="sub-portions-checklist-box">
+                <!-- Loaded dynamically -->
+            </div>
+
+            <!-- Right: Side Photo Panel -->
+            <div class="sub-portion-img-panel" id="sub-portions-image-panel">
+                <img id="sub-portion-side-img" src="" style="max-height: 160px; max-width: 100%; object-fit: contain; border: 2px solid #111111; border-radius: 4px; margin-bottom: 15px; box-shadow: 2px 2px 0px #111111;">
+                <h4 id="sub-portion-side-name" style="font-size: 16px; font-weight:600; margin-bottom: 8px;">Sub-category Name</h4>
+                <p id="sub-portion-side-desc" style="font-size: 13px; color: var(--text-secondary); text-align: center;">Click subcategories to explore</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block block_extra_js %}
+<!-- Extra block-specific scripts -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById("nav-home").classList.add("active");
+
+    // Dynamic quote variables
+    const quotes = [
+        { text: '"Design is not just what it looks like and feels like. Design is how it works."', author: "Steve Jobs" },
+        { text: '"Simplicity is the ultimate sophistication."', author: "Leonardo da Vinci" },
+        { text: '"Quality is remembered long after the price is forgotten."', author: "Aldo Gucci" },
+        { text: '"Simplicity is the keynote of all true elegance."', author: "Coco Chanel" }
+    ];
+    
+    function rotateQuote() {
+        const q = quotes[Math.floor(Math.random() * quotes.length)];
+        const qBox = document.getElementById("quote-box");
+        const aBox = document.getElementById("quote-author-box");
+        if (qBox && aBox) {
+            qBox.innerText = q.text;
+            aBox.innerText = q.author;
+        }
+    }
+    // Rotate every 10 seconds
+    setInterval(rotateQuote, 10000);
+    rotateQuote();
+
+    // Portion configurations mapping for Velora MVP
+    const portionsData = {
+        "Electronics": {
+            subcategories: [
+                { name: "Smartphones", desc: "Next-gen titanium AeroPhone 15 Pro", img: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=200", tag: "Smartphones" },
+                { name: "Laptops", desc: "Ultra-thin ProBook X Carbon compilation laptop", img: "https://images.unsplash.com/photo-1496181130204-7552cc14ac1a?auto=format&fit=crop&q=80&w=200", tag: "Laptops" },
+                { name: "Smart Watches", desc: "Continuous vitals monitoring smartwatches", img: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&q=80&w=200", tag: "Smart Watches" }
+            ]
+        },
+        "Fashion": {
+            subcategories: [
+                { name: "Men's Apparel", desc: "Heavyweight drop-shoulder t-shirts & jackets", img: "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&q=80&w=200", tag: "Men" },
+                { name: "Women's Wear", desc: "Hand-stitched georgette evening dresses & tops", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&q=80&w=200", tag: "Women" },
+                { name: "Kids' Gear", desc: "Superhero kids footwear and clothing", img: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&q=80&w=200", tag: "Kids" }
+            ]
+        },
+        "Home & Living": {
+            subcategories: [
+                { name: "Furniture", desc: "High-back mesh support lumbar chairs", img: "https://images.unsplash.com/photo-1505797149-43b0069ec26b?auto=format&fit=crop&q=80&w=200", tag: "Furniture" },
+                { name: "Lighting", desc: "Smart WiFi RGB ambient desk lamps", img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&q=80&w=200", tag: "Lighting" }
+            ]
+        },
+        "Beauty & Personal Care": {
+            subcategories: [
+                { name: "Skincare", desc: "Pure botanical hydrating serums", img: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=200", tag: "Skincare" },
+                { name: "Grooming Kits", desc: "High-torque cordless trimmer kits", img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&q=80&w=200", tag: "Grooming Kits" }
+            ]
+        },
+        "Sports & Fitness": {
+            subcategories: [
+                { name: "Gym Equipment", desc: "Space-saving steel adjustable dumbbells", img: "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?auto=format&fit=crop&q=80&w=200", tag: "Gym Equipment" },
+                { name: "Yoga Mats", desc: "Non-slip natural rubber cork mats", img: "https://images.unsplash.com/photo-1592432678016-e910b452f9a2?auto=format&fit=crop&q=80&w=200", tag: "Yoga Mats" },
+                { name: "Cycling", desc: "Shimano 22-speed carbon performance cycles", img: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&q=80&w=200", tag: "Cycling" }
+            ]
+        },
+        "Books": {
+            subcategories: [
+                { name: "Fiction", desc: "Gothic novel series: The Shadow Key", img: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=200", tag: "Fiction" },
+                { name: "Academic Books", desc: "Neural networks and gradient algorithms textbooks", img: "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&q=80&w=200", tag: "Academic Books" }
+            ]
+        },
+        "Gaming": {
+            subcategories: [
+                { name: "Keyboards", desc: "Gasket linear silent jade keyboards", img: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&q=80&w=200", tag: "Keyboards" },
+                { name: "Mouse", desc: "Ultra-lightweight 26K DPI wireless gaming mice", img: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&q=80&w=200", tag: "Mouse" }
+            ]
+        }
+    };
+
+    function openPortionModal(portionName) {
+        const modal = document.getElementById("portions-modal");
+        const title = document.getElementById("portion-modal-title");
+        const list = document.getElementById("sub-portions-checklist-box");
+        
+        if (!modal || !portionsData[portionName]) return;
+        
+        title.innerText = `${portionName}`;
+        const data = portionsData[portionName];
+        
+        list.innerHTML = data.subcategories.map((sub, index) => `
+            <div class="sub-portion-item ${index === 0 ? 'active' : ''}" onclick="selectSubPortion('${portionName}', ${index}, this)">
+                <div>
+                    <strong style="display:block; font-size:14px;">${sub.name}</strong>
+                    <span style="font-size:12px; color:var(--text-secondary);">${sub.desc}</span>
+                </div>
+                <span class="gold-text" style="font-size:18px;">&rarr;</span>
+            </div>
+        `).join('');
+        
+        // Auto select first entry
+        selectSubPortion(portionName, 0);
+        toggleModal("portions-modal", true);
+    }
+
+    function selectSubPortion(portion, index, element) {
+        if (element) {
+            document.querySelectorAll(".sub-portion-item").forEach(item => item.classList.remove("active"));
+            element.classList.add("active");
+        }
+        
+        const sub = portionsData[portion].subcategories[index];
+        document.getElementById("sub-portion-side-img").src = sub.img;
+        document.getElementById("sub-portion-side-name").innerText = sub.name;
+        document.getElementById("sub-portion-side-desc").innerText = sub.desc;
+        
+        // Action to search this sub-category
+        document.getElementById("sub-portions-image-panel").onclick = () => {
+            toggleModal("portions-modal", false);
+            triggerSmartSearch(sub.tag, "text");
+        };
+    }
+
+    // Dynamic Products grids (Featured, Catalog, Bestsellers)
+    async function loadPortionsData() {
+        try {
+            const res = await fetch(`/api/products/`);
+            const data = await res.json();
+            const products = data.results || data;
+
+            // Render Featured products (first 4 items)
+            const featuredGrid = document.getElementById("featured-products-grid");
+            if (featuredGrid) {
+                const featured = products.slice(0, 4);
+                featuredGrid.innerHTML = featured.map(p => {
+                    const badgeHtml = p.discount_percentage > 0 ? `<div class="discount-badge">${p.discount_percentage}% OFF</div>` : '';
+                    return `
+                        <div class="product-card glass-panel gold-glow" onclick="location.href='/product/${p.id}/'">
+                            ${badgeHtml}
+                            <div class="product-img-wrapper">
+                                <img src="${p.image_url || p.image || '/static/img/placeholder.jpg'}" alt="${p.name}">
+                            </div>
+                            <div class="product-details">
+                                <h3 style="font-size: 16px; margin-bottom: 8px;">${p.name}</h3>
+                                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; height: 38px; overflow: hidden;">${p.description}</p>
+                                <div class="product-meta">
+                                    <span class="product-price gold-text">INR ${p.price}</span>
+                                    <span style="font-size: 13px; color: var(--accent-teal); font-weight: bold;">★ ${p.rating}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Render Bestsellers
+            const bestsellers = products.filter(p => p.is_bestseller);
+            const bestGrid = document.getElementById("bestsellers-products-grid");
+            if (bestGrid) {
+                bestGrid.innerHTML = bestsellers.map(p => `
+                    <div class="product-card glass-panel purple-glow" onclick="location.href='/product/${p.id}/'">
+                        <div class="product-img-wrapper">
+                            <img src="${p.image_url || p.image || '/static/img/placeholder.jpg'}" alt="${p.name}">
+                        </div>
+                        <div class="product-details">
+                            <h3 style="font-size: 15px; margin-bottom: 8px;">${p.name}</h3>
+                            <div class="product-meta">
+                                <span class="product-price gold-text">INR ${p.price}</span>
+                                <span style="font-size: 12px; color: var(--accent-teal); font-weight: bold;">★ ${p.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+        } catch (e) {
+            console.error("Home dynamic blocks loading failed:", e);
+        }
+    }
+
+    setTimeout(loadPortionsData, 600);
+</script>
+{% endblock %}

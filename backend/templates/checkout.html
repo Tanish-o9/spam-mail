@@ -1,0 +1,443 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Velora | Secure Checkout{% endblock %}
+
+{% block extra_css %}
+<style>
+    .discount-box {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+    }
+    .alt-addr-box {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .checkout-suggestions-row {
+        display: flex;
+        gap: 15px;
+        overflow-x: auto;
+        padding: 10px 0;
+        scrollbar-width: none;
+    }
+    .suggestion-item-card {
+        min-width: 150px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+    .suggestion-item-card:hover {
+        border-color: var(--accent-purple);
+        background: rgba(138, 43, 226, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section style="padding: 120px 5% 80px 5%; max-width: 1000px; margin: 0 auto;">
+    <h1 class="gold-text brand-text" style="font-size: 2.2rem; margin-bottom: 40px; font-weight:800;">Secure Checkout</h1>
+
+    <div style="display: grid; grid-template-columns: 3fr 2fr; gap: 40px;">
+        
+        <!-- Left: Destination address form -->
+        <div class="glass-panel" style="padding: 30px; height: fit-content;">
+            <h2 class="gold-text" style="font-size: 18px; margin-bottom: 25px; font-family: var(--font-body); font-weight:600;">Delivery Destination</h2>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:15px;">
+                <div>
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">First Name</label>
+                    <input type="text" id="chk-first" class="chatbot-input" style="width:100%; padding:10px;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">Last Name</label>
+                    <input type="text" id="chk-last" class="chatbot-input" style="width:100%; padding:10px;">
+                </div>
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">Email Address</label>
+                <input type="email" id="chk-email" class="chatbot-input" style="width:100%; padding:10px;">
+            </div>
+
+            <div style="margin-bottom:15px;">
+                <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">Billing Street Address</label>
+                <input type="text" id="chk-addr" class="chatbot-input" style="width:100%; padding:10px;">
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:20px;">
+                <div>
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">Postal Zip Code</label>
+                    <input type="text" id="chk-zip" class="chatbot-input" style="width:100%; padding:10px;">
+                </div>
+                <div>
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">City / State</label>
+                    <input type="text" id="chk-city" class="chatbot-input" style="width:100%; padding:10px;">
+                </div>
+            </div>
+
+            <!-- Alternative shipping address checkbox trigger -->
+            <div class="alt-addr-box">
+                <label style="display:flex; align-items:center; gap:10px; font-size:14px; cursor:pointer;">
+                    <input type="checkbox" id="chk-use-alt-addr" onchange="toggleAltAddressForm()">
+                    <span>Ship to a different address? (Alternative Destination)</span>
+                </label>
+                
+                <div id="alt-address-form" style="display:none; margin-top:20px;">
+                    <div style="margin-bottom:15px;">
+                        <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">Alternative Street Address</label>
+                        <input type="text" id="chk-alt-addr" class="chatbot-input" style="width:100%; padding:10px;">
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                        <div>
+                            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">Alternative Zip Code</label>
+                            <input type="text" id="chk-alt-zip" class="chatbot-input" style="width:100%; padding:10px;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:5px;">Alternative City / State</label>
+                            <input type="text" id="chk-alt-city" class="chatbot-input" style="width:100%; padding:10px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Summary Details & Gift Cards -->
+        <div style="display:flex; flex-direction:column; gap:30px;">
+            <div class="glass-panel" style="padding:30px;">
+                <h2 class="gold-text" style="font-size: 20px; margin-bottom: 25px; font-family: var(--font-heading); font-weight:600;">Order Summary</h2>
+                
+                <div id="checkout-summary-list" style="display:flex; flex-direction:column; gap:15px; margin-bottom:25px;">
+                    <!-- Loaded dynamically -->
+                </div>
+
+                <!-- Add More Products Section -->
+                <div style="border-top: 3px solid #111111; padding-top:20px; margin-bottom:25px;">
+                    <h4 style="font-size:14px; font-family: var(--font-heading); color:var(--accent-teal); margin-bottom:12px;">Add More Comics to Order:</h4>
+                    <div class="checkout-suggestions-row" id="checkout-suggestions-box">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Gift Card / Promo input -->
+                <div style="border-top:1px solid rgba(255,255,255,0.05); padding-top:20px; margin-bottom:25px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:8px;">Gift Card / Coupon Code</label>
+                    <div class="discount-box">
+                        <input type="text" id="chk-coupon" class="chatbot-input" placeholder="e.g. ELITE20" style="padding:8px 12px; flex-grow:1;">
+                        <button class="btn btn-secondary" onclick="applyCoupon()" style="padding: 8px 16px; border-radius:20px; font-size:12px;">Apply</button>
+                    </div>
+                    <div id="coupon-status" style="font-size:12px; margin-top:8px; display:none;"></div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid rgba(255,255,255,0.05); padding-top:20px;">
+                    <span style="font-size:15px; color:var(--text-secondary);">Final pay amount:</span>
+                    <div>
+                        <span id="original-total-strike" style="font-size:14px; text-decoration:line-through; color:var(--text-secondary); margin-right:10px; display:none;"></span>
+                        <strong id="checkout-total-price" class="gold-text" style="font-size: 24px; font-weight:800;">INR 0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="initiatePaymentFlow()" style="width:100%; padding:15px 0; font-size:16px;">
+                Authenticate & Pay
+            </button>
+            
+            <div id="mock-payment-card" class="glass-panel" style="padding: 20px; border-color: var(--accent-purple); display: none; text-align: center;">
+                <span style="font-size:13px; color:var(--text-secondary); display:block; margin-bottom:12px;">Local test sandbox mock integration detected:</span>
+                <button class="btn btn-secondary" onclick="simulateSandboxBypass()" style="font-size:13px; padding: 8px 16px;">Simulate Success Checkout</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Include Razorpay Checkout Scripts -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let checkoutOrderId = null;
+    let chkTotal = 0;
+    let discountDeduction = 0; // Discount in percentage or flat
+    let suggestionProducts = [];
+
+    // Toggle Alternative Address Block
+    function toggleAltAddressForm() {
+        const checkbox = document.getElementById("chk-use-alt-addr");
+        const form = document.getElementById("alt-address-form");
+        if (checkbox.checked) {
+            form.style.display = "block";
+        } else {
+            form.style.display = "none";
+        }
+    }
+
+    // Load checkout items
+    function loadCheckoutSummary() {
+        const list = document.getElementById("checkout-summary-list");
+        if (!list) return;
+
+        if (state.cart.length === 0) {
+            list.innerHTML = `<p style="color:var(--text-secondary);">No selections in cart.</p>`;
+            return;
+        }
+
+        chkTotal = 0;
+        list.innerHTML = state.cart.map(item => {
+            chkTotal += item.subtotal;
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                    <span style="color:var(--text-secondary); max-width:70%; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
+                        ${item.name} <strong style="color:#fff;">x${item.quantity}</strong>
+                    </span>
+                    <strong>INR ${item.subtotal}</strong>
+                </div>
+            `;
+        }).join('');
+
+        updateCheckoutTotal();
+        
+        // Auto fill address from active user
+        if (state.user) {
+            document.getElementById("chk-first").value = state.user.first_name || '';
+            document.getElementById("chk-last").value = state.user.last_name || '';
+            document.getElementById("chk-email").value = state.user.email || '';
+        }
+    }
+
+    // Load checkout suggestions catalog
+    async function loadCheckoutSuggestions() {
+        const container = document.getElementById("checkout-suggestions-box");
+        if (!container) return;
+
+        try {
+            const res = await fetch(`/api/products/`);
+            const products = await res.json();
+            const list = products.results || products;
+            
+            // Filter products that are not currently in the cart
+            const cartProductIds = state.cart.map(c => c.product_id);
+            suggestionProducts = list.filter(p => !cartProductIds.includes(p.id)).slice(0, 4);
+
+            if (suggestionProducts.length === 0) {
+                container.innerHTML = `<span style="font-size:11px; color:var(--text-secondary)">No additional creations suggested.</span>`;
+                return;
+            }
+
+            container.innerHTML = suggestionProducts.map(p => `
+                <div class="suggestion-item-card" onclick="quickAddProductToCheckout(${p.id})">
+                    <span style="font-weight:600; display:block; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; margin-bottom:4px;">${p.name}</span>
+                    <span class="gold-text" style="font-weight:700;">INR ${p.price}</span>
+                    <span style="font-size:10px; display:block; color:var(--accent-purple); margin-top:4px;">+ Add to Order</span>
+                </div>
+            `).join('');
+        } catch (e) {
+            console.error("Suggestions loading failed", e);
+        }
+    }
+
+    async function quickAddProductToCheckout(productId) {
+        // Call global addToCart, then reload checkout data
+        await addToCart(productId, 1);
+        
+        // Dynamic wait to let cart state update, then recalculate totals
+        setTimeout(async () => {
+            // Re-fetch cart entries from API to sync local state
+            const res = await fetch(`/api/orders/cart/`);
+            const data = await res.json();
+            if (res.ok) {
+                state.cart = data.cart;
+                loadCheckoutSummary();
+                loadCheckoutSuggestions();
+                // Update navbar badge count as well
+                updateNavbarCartBadge();
+            }
+        }, 500);
+    }
+
+    // Apply Gift Card Code
+    function applyCoupon() {
+        const coupon = document.getElementById("chk-coupon").value.trim().toUpperCase();
+        const statusBox = document.getElementById("coupon-status");
+        if (!statusBox) return;
+
+        if (coupon === 'ELITE20') {
+            discountDeduction = 20; // 20% Discount
+            statusBox.style.display = "block";
+            statusBox.style.color = "#00ff00";
+            statusBox.innerText = "Gift Card code approved! 20% discount applied.";
+        } else if (coupon === 'ELITE50') {
+            discountDeduction = 50; // 50% Discount
+            statusBox.style.display = "block";
+            statusBox.style.color = "#00ff00";
+            statusBox.innerText = "Elite Loyalty Card approved! 50% discount applied.";
+        } else {
+            discountDeduction = 0;
+            statusBox.style.display = "block";
+            statusBox.style.color = "#ff4a4a";
+            statusBox.innerText = "Invalid Gift Card / Coupon code.";
+        }
+
+        updateCheckoutTotal();
+    }
+
+    function updateCheckoutTotal() {
+        const totalEl = document.getElementById("checkout-total-price");
+        const strikeEl = document.getElementById("original-total-strike");
+
+        if (discountDeduction > 0) {
+            const discountedTotal = chkTotal * (1 - (discountDeduction / 100));
+            if (strikeEl) {
+                strikeEl.style.display = "inline";
+                strikeEl.innerText = `INR ${chkTotal.toFixed(2)}`;
+            }
+            if (totalEl) totalEl.innerText = `INR ${discountedTotal.toFixed(2)}`;
+        } else {
+            if (strikeEl) strikeEl.style.display = "none";
+            if (totalEl) totalEl.innerText = `INR ${chkTotal.toFixed(2)}`;
+        }
+    }
+
+    async function initiatePaymentFlow() {
+        const first_name = document.getElementById("chk-first").value.trim();
+        const last_name = document.getElementById("chk-last").value.trim();
+        const email = document.getElementById("chk-email").value.trim();
+        const address = document.getElementById("chk-addr").value.trim();
+        const postal_code = document.getElementById("chk-zip").value.trim();
+        const city = document.getElementById("chk-city").value.trim();
+
+        // Handle alternative shipping details if checkbox active
+        let shipping_address = address;
+        let shipping_postal = postal_code;
+        let shipping_city = city;
+
+        const useAlt = document.getElementById("chk-use-alt-addr").checked;
+        if (useAlt) {
+            const altAddr = document.getElementById("chk-alt-addr").value.trim();
+            const altZip = document.getElementById("chk-alt-zip").value.trim();
+            const altCity = document.getElementById("chk-alt-city").value.trim();
+            
+            if (!altAddr || !altZip || !altCity) {
+                alert("Please complete the alternative shipping destination details.");
+                return;
+            }
+            shipping_address = altAddr;
+            shipping_postal = altZip;
+            shipping_city = altCity;
+        }
+
+        if (!first_name || !last_name || !email || !address || !postal_code || !city) {
+            alert("Please complete the billing details.");
+            return;
+        }
+
+        // Format cart items
+        const cart_items = state.cart.map(item => ({
+            product_id: item.product_id,
+            quantity: item.quantity
+        }));
+
+        // Calculate discounted total for transaction
+        const finalTotal = discountDeduction > 0 ? chkTotal * (1 - (discountDeduction / 100)) : chkTotal;
+
+        try {
+            const res = await fetch(`/api/orders/checkout/`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${state.token}`
+                },
+                body: JSON.stringify({
+                    first_name, last_name, email, address: shipping_address, postal_code: shipping_postal, city: shipping_city, cart_items
+                })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                checkoutOrderId = data.order_id;
+                
+                // If using mock credentials, show simulation sandbox trigger
+                if (data.razorpay_order_id.startsWith("rzp_mock")) {
+                    document.getElementById("mock-payment-card").style.display = "block";
+                    alert("Mock Razorpay setup detected. Use 'Simulate Success Checkout' bypass below.");
+                    return;
+                }
+
+                // Initialize standard Razorpay payment options
+                    const options = {
+                        "key": data.razorpay_key_id,
+                        "amount": finalTotal * 100, // finalTotal instead of raw data.total_amount
+                        "currency": "INR",
+                        "name": "Velora",
+                        "description": "Comic Book Order Transaction",
+                        "image": "/static/img/logo.jpg",
+                        "order_id": data.razorpay_order_id,
+                        "handler": async function (response) {
+                            verifyPayment(
+                                response.razorpay_payment_id,
+                                response.razorpay_signature
+                            );
+                        },
+                        "prefill": {
+                            "name": `${first_name} ${last_name}`,
+                            "email": email
+                        },
+                        "theme": {
+                            "color": "#ffd54f"
+                        }
+                    };
+                const rzp = new Razorpay(options);
+                rzp.open();
+            } else {
+                alert(JSON.stringify(data));
+            }
+        } catch (e) {
+            alert("Failed to initialize checkout session");
+        }
+    }
+
+    async function verifyPayment(paymentId, signature) {
+        try {
+            const res = await fetch(`/api/orders/verify-payment/`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${state.token}`
+                },
+                body: JSON.stringify({
+                    order_id: checkoutOrderId,
+                    razorpay_payment_id: paymentId,
+                    razorpay_signature: signature
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert("Payment processed successfully! Your Velora order has been created.");
+                // Redirect to orders history dashboard
+                location.href = "/dashboard/";
+            } else {
+                alert("Payment signature verification failed");
+            }
+        } catch (e) {
+            alert("Verification connection error");
+        }
+    }
+
+    function simulateSandboxBypass() {
+        if (!checkoutOrderId) return;
+        const mockPaymentId = `pay_mock_${Date.now()}`;
+        verifyPayment(mockPaymentId, "mock_signature_data");
+    }
+
+    // Wait until parent script loads cart state
+    setTimeout(() => {
+        loadCheckoutSummary();
+        loadCheckoutSuggestions();
+    }, 700);
+</script>
+{% endblock %}

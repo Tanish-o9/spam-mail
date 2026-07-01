@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | Seller & Admin Console{% endblock %}
+
+{% block content %}
+<section style="padding: 120px 5% 80px 5%; max-width: 1200px; margin:0 auto;">
+    <h1 class="gold-text brand-text" style="font-size: 2.2rem; margin-bottom: 30px; font-weight:800;">My Atelier Console</h1>
+
+    <!-- Dashboard Tabs -->
+    <div style="display:flex; gap:15px; margin-bottom:40px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:15px;">
+        <button id="tab-orders-btn" class="btn btn-secondary active" onclick="switchDashboardTab('orders')" style="padding: 10px 20px; font-size:14px; border-radius:10px;">Purchase History</button>
+        <button id="tab-seller-btn" class="btn btn-secondary" onclick="switchDashboardTab('seller')" style="padding: 10px 20px; font-size:14px; border-radius:10px; display:none;">Seller Studio</button>
+        <button id="tab-admin-btn" class="btn btn-secondary" onclick="switchDashboardTab('admin')" style="padding: 10px 20px; font-size:14px; border-radius:10px; display:none;">Admin Platform</button>
+    </div>
+
+    <!-- 1. Purchase History Panel -->
+    <div id="panel-orders" class="dashboard-panel">
+        <div class="glass-panel" style="padding:30px;">
+            <h2 class="gold-text" style="font-size:18px; margin-bottom:20px; font-family: var(--font-body); font-weight:600;">Previous Acquisitions</h2>
+            <div id="order-history-list" style="display:flex; flex-direction:column; gap:20px;">
+                <p style="color:var(--text-secondary);">Querying order history...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Seller Studio Panel -->
+    <div id="panel-seller" class="dashboard-panel" style="display:none;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:30px; margin-bottom:40px;">
+            <div class="glass-panel" style="padding:20px; text-align:center;">
+                <span style="color:var(--text-secondary); font-size:13px;">Studio Creations</span>
+                <h3 id="seller-stat-products" class="gold-text" style="font-size:32px; font-weight:800; margin-top:8px;">0</h3>
+            </div>
+            <div class="glass-panel" style="padding:20px; text-align:center;">
+                <span style="color:var(--text-secondary); font-size:13px;">Acquired Selections</span>
+                <h3 id="seller-stat-orders" class="gold-text" style="font-size:32px; font-weight:800; margin-top:8px;">0</h3>
+            </div>
+            <div class="glass-panel" style="padding:20px; text-align:center;">
+                <span style="color:var(--text-secondary); font-size:13px;">Total Revenue</span>
+                <h3 id="seller-stat-revenue" class="gold-text" style="font-size:32px; font-weight:800; margin-top:8px;">INR 0</h3>
+            </div>
+            <div class="glass-panel" style="padding:20px; text-align:center;">
+                <span style="color:var(--text-secondary); font-size:13px;">Curation Rating</span>
+                <h3 id="seller-stat-rating" class="gold-text" style="font-size:32px; font-weight:800; margin-top:8px;">5.0</h3>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 3fr 2fr; gap:40px;">
+            <!-- Creations List -->
+            <div class="glass-panel" style="padding:30px;">
+                <h3 class="gold-text" style="font-size:16px; margin-bottom:20px; font-family: var(--font-body); font-weight:600;">Active Listings</h3>
+                <div id="seller-products-list" style="display:flex; flex-direction:column; gap:15px;">
+                    <!-- Filled dynamically -->
+                </div>
+            </div>
+
+            <!-- Add Product Form -->
+            <div class="glass-panel" style="padding:30px;">
+                <h3 class="gold-text" style="font-size:16px; margin-bottom:20px; font-family: var(--font-body); font-weight:600;">Add New Creation</h3>
+                
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Product Name</label>
+                    <input type="text" id="add-prod-name" class="chatbot-input" style="width:100%; padding:8px;">
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Category ID</label>
+                    <input type="number" id="add-prod-cat" class="chatbot-input" placeholder="e.g. 1" style="width:100%; padding:8px;">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; margin-bottom:12px;">
+                    <div>
+                        <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Price (INR)</label>
+                        <input type="number" id="add-prod-price" class="chatbot-input" style="width:100%; padding:8px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Stock</label>
+                        <input type="number" id="add-prod-stock" class="chatbot-input" style="width:100%; padding:8px;">
+                    </div>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Image URL Placeholder</label>
+                    <input type="text" id="add-prod-img-url" class="chatbot-input" placeholder="http://example.com/logo.png" style="width:100%; padding:8px;">
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Description</label>
+                    <textarea id="add-prod-desc" class="chatbot-input" rows="3" style="width:100%; padding:8px; resize:none;"></textarea>
+                </div>
+                <div style="margin-bottom:20px;">
+                    <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Specifications (JSON Format)</label>
+                    <textarea id="add-prod-specs" class="chatbot-input" rows="3" placeholder='{"Color": "Gold", "Material": "Glass"}' style="width:100%; padding:8px; resize:none; font-family: monospace; font-size:12px;"></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="submitNewProduct()" style="width:100%; padding:10px 0;">Publish Creation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Admin Platform Panel -->
+    <div id="panel-admin" class="dashboard-panel" style="display:none;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:30px; margin-bottom:40px;">
+            <div class="glass-panel" style="padding:20px; text-align:center;">
+                <span style="color:var(--text-secondary); font-size:13px;">Registered Users</span>
+                <h3 id="admin-stat-users" class="gold-text" style="font-size:32px; font-weight:800; margin-top:8px;">0</h3>
+            </div>
+            <div class="glass-panel" style="padding:20px; text-align:center;">
+                <span style="color:var(--text-secondary); font-size:13px;">Registered Sellers</span>
+                <h3 id="admin-stat-sellers" class="gold-text" style="font-size:32px; font-weight:800; margin-top:8px;">0</h3>
+            </div>
+            <div class="glass-panel" style="padding:20px; text-align:center;">
+                <span style="color:var(--text-secondary); font-size:13px;">Gross Merchandise Value</span>
+                <h3 id="admin-stat-gmv" class="gold-text" style="font-size:32px; font-weight:800; margin-top:8px;">INR 0</h3>
+            </div>
+        </div>
+
+        <!-- Database Health Connection states -->
+        <div class="glass-panel" style="padding:30px; margin-bottom:40px;">
+            <h3 class="gold-text" style="font-size:16px; margin-bottom:20px; font-family: var(--font-body); font-weight:600;">System Services Health State</h3>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                    <span>PostgreSQL (SQL)</span>
+                    <strong id="health-postgres" style="color:#00ff00;">Online</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                    <span>Redis (Cache)</span>
+                    <strong id="health-redis" style="color:#00ff00;">Online</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; background:rgba(255,255,255,0.03); border-radius:8px;">
+                    <span>MongoDB (NoSQL)</span>
+                    <strong id="health-mongo" style="color:#00ff00;">Online</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById("nav-dashboards").classList.add("active");
+
+    function switchDashboardTab(tabName) {
+        // Toggle tab highlights
+        document.querySelectorAll(".dashboard-panel").forEach(p => p.style.display = "none");
+        document.querySelectorAll("[id^='tab-']").forEach(b => b.classList.remove("active"));
+
+        document.getElementById(`panel-${tabName}`).style.display = "block";
+        document.getElementById(`tab-${tabName}-btn`).classList.add("active");
+
+        if (tabName === 'orders') loadOrderHistory();
+        if (tabName === 'seller') loadSellerStudio();
+        if (tabName === 'admin') loadAdminPlatform();
+    }
+
+    async function loadOrderHistory() {
+        const container = document.getElementById("order-history-list");
+        if (!container) return;
+
+        if (!state.token) {
+            container.innerHTML = `<p style="color:var(--text-secondary);">Please Sign In to view order receipts.</p>`;
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/orders/history/`, {
+                headers: { "Authorization": `Bearer ${state.token}` }
+            });
+            const data = await res.json();
+            
+            if (res.ok) {
+                if (data.length === 0) {
+                    container.innerHTML = `<p style="color:var(--text-secondary);">No transactions completed yet.</p>`;
+                    return;
+                }
+                
+                container.innerHTML = data.map(o => `
+                    <div class="glass-panel" style="padding:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.03); padding-bottom:10px;">
+                            <span>Receipt ID: <strong>#${o.id}</strong> (Placed: ${new Date(o.created_at).toLocaleDateString()})</span>
+                            <span style="color:${o.status === 'paid' ? '#00ff00' : 'var(--accent-gold)'}; font-size:12px; font-weight:600; text-transform:uppercase;">
+                                ${o.status}
+                            </span>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            ${o.items.map(item => `
+                                <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-secondary);">
+                                    <span>${item.product_name} x${item.quantity}</span>
+                                    <span>INR ${item.price * item.quantity}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="text-align:right; margin-top:12px; font-weight:700;">
+                            Valuation: <span class="gold-text">INR ${o.total_amount}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function loadSellerStudio() {
+        try {
+            const res = await fetch(`/api/dashboards/seller/`, {
+                headers: { "Authorization": `Bearer ${state.token}` }
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                document.getElementById("seller-stat-products").innerText = data.total_products;
+                document.getElementById("seller-stat-orders").innerText = data.total_orders;
+                document.getElementById("seller-stat-revenue").innerText = `INR ${data.revenue}`;
+                document.getElementById("seller-stat-rating").innerText = data.average_rating;
+
+                // Load product simple summaries
+                const productsRes = await fetch(`/api/products/`);
+                const products = await productsRes.json();
+                const list = document.getElementById("seller-products-list");
+                
+                list.innerHTML = (products.results || products).map(p => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:rgba(255,255,255,0.02); border-radius:6px; font-size:14px;">
+                        <span>${p.name} (Stock: ${p.stock})</span>
+                        <strong class="gold-text">INR ${p.price}</strong>
+                    </div>
+                `).join('');
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function loadAdminPlatform() {
+        try {
+            const res = await fetch(`/api/dashboards/admin/`, {
+                headers: { "Authorization": `Bearer ${state.token}` }
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                document.getElementById("admin-stat-users").innerText = data.platform_stats.total_registered_users;
+                document.getElementById("admin-stat-sellers").innerText = data.platform_stats.total_registered_sellers;
+                document.getElementById("admin-stat-gmv").innerText = `INR ${data.platform_stats.gross_merchandise_value}`;
+
+                // Set health state tags
+                setHealthTag("health-postgres", data.system_health.postgresql);
+                setHealthTag("health-redis", data.system_health.redis);
+                setHealthTag("health-mongo", data.system_health.mongodb);
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    function setHealthTag(elementId, status) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.innerText = status;
+        el.style.color = status === 'Connected' ? '#00ff00' : '#ff4a4a';
+    }
+
+    async function submitNewProduct() {
+        const name = document.getElementById("add-prod-name").value.trim();
+        const category = document.getElementById("add-prod-cat").value.trim();
+        const price = document.getElementById("add-prod-price").value.trim();
+        const stock = document.getElementById("add-prod-stock").value.trim();
+        const image_url = document.getElementById("add-prod-img-url").value.trim();
+        const description = document.getElementById("add-prod-desc").value.trim();
+        const specsText = document.getElementById("add-prod-specs").value.trim();
+
+        if (!name || !category || !price || !stock || !description) {
+            alert("Please input essential details.");
+            return;
+        }
+
+        try {
+            // 1. Post product SQL details to Django API
+            const prodRes = await fetch(`/api/products/`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${state.token}`
+                },
+                body: JSON.stringify({
+                    name, category, price, stock, description, image_url
+                })
+            });
+            const prodData = await prodRes.json();
+
+            if (prodRes.ok) {
+                // 2. Post specs to MongoDB
+                if (specsText) {
+                    try {
+                        const specifications = JSON.parse(specsText);
+                        await fetch(`/api/products/${prodData.id}/specifications/`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${state.token}`
+                            },
+                            body: JSON.stringify({ specifications })
+                        });
+                    } catch (specsErr) {
+                        alert("Product created, but specifications JSON parse error. Skipping specs attachment.");
+                    }
+                }
+                alert("New creation published successfully in the catalog!");
+                switchDashboardTab("seller");
+            } else {
+                alert(JSON.stringify(prodData));
+            }
+        } catch (e) {
+            alert("Listing creation failed.");
+        }
+    }
+
+    // Toggle display of tabs depending on seller/admin flags
+    function checkTabPrivileges() {
+        if (state.user) {
+            if (state.user.is_seller || state.user.is_admin) {
+                document.getElementById("tab-seller-btn").style.display = "block";
+            }
+            if (state.user.is_admin) {
+                document.getElementById("tab-admin-btn").style.display = "block";
+            }
+        }
+    }
+
+    // Initial load
+    switchDashboardTab("orders");
+    checkTabPrivileges();
+</script>
+{% endblock %}
